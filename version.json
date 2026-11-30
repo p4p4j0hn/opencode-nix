@@ -1,13 +1,13 @@
 {
-  "version": "2.4.2",
+  "version": "2.4.3",
   "hashes": {
-    "x86_64-linux": "sha256-mdKIy1xoQRYiy9WlYpr7jwcRDNCnSNfN1+s0sIz1b1o=",
-    "aarch64-linux": "sha256-0IR/WHrcpzOcaeImMcUO3W5Pl97pnOyFluHsgQuYrpU=",
-    "x86_64-darwin": "sha256-VlyQaVKiBrTnsBKfYsE0yji0X0VMd5vcvKRgwfvFfnU=",
-    "aarch64-darwin": "sha256-PPoEu6ktsxRk1JMJp74r48kLMrSqV5KlVrX6GPI4QYo="
+    "x86_64-linux": "sha256-4fvenAQbq1R4QhSdCSc/OHqkBi/aUfnBavfcM5q7Ab4=",
+    "aarch64-linux": "sha256-tjEOBSw0A5AvY39KVokK/k59Vw/hMfFTsZgAbXEXQaM=",
+    "x86_64-darwin": "sha256-q5iY/g9n9YWFrvrNXGTL+/gAy6hbaowzQfaQ65Q1zmc=",
+    "aarch64-darwin": "sha256-FzWGSQlcqnQnEkSXlE6rzT4Ugl9/U0KkVa9aziVHsKg="
   },
   "schemaHashes": {
-    "cli": "sha256-iZCNx5xx4Fwn7Ruvw/KqUdTZTp4mve8q+ZMgTqJEGUI=",
-    "config": "sha256-9dwMB5DSAwpcr2qdzxDAbyp4pkXIsskEHQgcLI4w5nU="
+    "cli": "sha256-UeC0YPlD/EGs2igNG/fUKv+BugsQYEOVoAVQ/+ngGmE=",
+    "config": "sha256-rFjR7OeNDpnQYmKqra+SpBlWNYbl2UjHixtIHsfJVTI="
   }
 }

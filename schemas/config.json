@@ -528,6 +528,9 @@
         "full_codemode": {
           "type": "boolean"
         },
+        "codemode_agents": {
+          "type": "boolean"
+        },
         "machines": {
           "type": "boolean"
         },
@@ -547,6 +550,9 @@
           "type": "boolean"
         },
         "sqlite_fts": {
+          "type": "boolean"
+        },
+        "browser_stream_tunnel": {
           "type": "boolean"
         },
         "video_generate": {
@@ -2522,7 +2528,10 @@
             "chat",
             "decision",
             "image",
-            "video"
+            "video",
+            "realtime",
+            "embedding",
+            "transcription"
           ]
         },
         {
@@ -2561,6 +2570,9 @@
           "type": "boolean"
         },
         "supportsEffortUpdates": {
+          "type": "boolean"
+        },
+        "supportsSystemUpdates": {
           "type": "boolean"
         },
         "mediaInput": {
