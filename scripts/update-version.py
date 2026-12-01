@@ -15,8 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {
     "x86_64-linux": "@opencode/cli-linux-x64",
     "aarch64-linux": "@opencode/cli-linux-arm64",
-    "x86_64-darwin": "@opencode/cli-darwin-x64",
-    "aarch64-darwin": "@opencode/cli-darwin-arm64",
 }
 REGISTRY = "https://registry.npmjs.org"
 SCHEMAS = {

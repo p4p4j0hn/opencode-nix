@@ -15,8 +15,6 @@ REGISTRY = "https://registry.npmjs.org"
 PACKAGES = {
     "x86_64-linux": "@opencode/cli-linux-x64",
     "aarch64-linux": "@opencode/cli-linux-arm64",
-    "x86_64-darwin": "@opencode/cli-darwin-x64",
-    "aarch64-darwin": "@opencode/cli-darwin-arm64",
 }
 SCHEMAS = {
     "cli": "https://opencode.ai/v2/cli.json",
