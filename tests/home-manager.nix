@@ -29,6 +29,17 @@ let
               ];
               apiKeyCredentials.ANTHROPIC_API_KEY = "/run/user/1000/anthropic-key";
               environment.OPENCODE_LOG_LEVEL = "debug";
+              ssh.matchBlocks = {
+                "github.com" = {
+                  user = "git";
+                  identityAgent = "$SSH_AUTH_SOCK";
+                };
+                "builder.internal" = {
+                  user = "builder";
+                  hostname = "10.0.0.20";
+                  port = 22;
+                };
+              };
               privateSocket.enable = true;
             };
             tui.theme = "system";
@@ -72,6 +83,17 @@ let
       passwordCredential = null;
       sshKeyCredentials = [ ];
       apiKeyCredentials = { };
+      ssh.matchBlocks = {
+        "github.com" = {
+          user = "git";
+          identityAgent = "$SSH_AUTH_SOCK";
+        };
+        "builder.internal" = {
+          user = "builder";
+          hostname = "10.0.0.20";
+          port = 22;
+        };
+      };
       privateSocket.enable = false;
     };
   };
@@ -100,7 +122,8 @@ let
   tunnel = server.systemd.user.services.opencode-tunnel-lab.Service;
   unixTunnel = server.systemd.user.services.opencode-tunnel-unix.Service;
   privateBackend = server.systemd.user.services.opencode-backend.Service;
-  plainBackendScript = builtins.head plainServer.systemd.user.services.opencode-backend.Service.ExecStart;
+  plainBackend = plainServer.systemd.user.services.opencode-backend.Service;
+  plainBackendScript = builtins.readFile (builtins.head plainBackend.ExecStart);
   backendScript = builtins.readFile (builtins.head privateBackend.ExecStart);
   privateScriptPath = builtins.head (
     builtins.match ".*-- ([^ ]*opencode-backend-private) .*" backendScript
@@ -120,7 +143,8 @@ let
         "opencode-ssh-key-2:/run/user/1000/opencode-signing-key"
         "anthropic_api_key:/run/user/1000/anthropic-key"
       ]
-    && builtins.elem "OPENCODE_LOG_LEVEL=debug" service.Environment;
+    && builtins.elem "OPENCODE_LOG_LEVEL=debug" service.Environment
+    && service.RuntimeDirectory == [ "opencode" ];
   tunnelOk =
     builtins.match ".*-L 127.0.0.1:14096:127.0.0.1:4096.*" (builtins.head tunnel.ExecStart) != null;
   unixTransportOk =
@@ -131,7 +155,16 @@ let
     !(privateBackend ? PrivateNetwork)
     && builtins.match ".*pasta.*--config-net.*" backendScript != null
     && builtins.match ".*opencode-backend-private.*" backendScript != null
-    && pkgs.lib.hasInfix "Include ~/.ssh/config" privateScript
+    && !(pkgs.lib.hasInfix "~/.ssh/config" privateScript)
+    && !(pkgs.lib.hasInfix "Include " privateScript)
+    && pkgs.lib.hasInfix "Host builder.internal" privateScript
+    && pkgs.lib.hasInfix "HostName 10.0.0.20" privateScript
+    && pkgs.lib.hasInfix "User builder" privateScript
+    && pkgs.lib.hasInfix "Port 22" privateScript
+    && pkgs.lib.hasInfix "Host github.com" privateScript
+    && pkgs.lib.hasInfix "User git" privateScript
+    && pkgs.lib.hasInfix "IdentityAgent $SSH_AUTH_SOCK" privateScript
+    && pkgs.lib.hasInfix "GIT_SSH_COMMAND=" privateScript
     && pkgs.lib.hasInfix "OPENCODE_SSH_CONFIG" privateScript
     && pkgs.lib.hasInfix "ssh_config" privateScript
     && pkgs.lib.hasInfix "ssh-agent" privateScript
@@ -144,8 +177,18 @@ let
     && builtins.match ".*export OPENCODE_PASSWORD=.*" backendScript == null
     && !(server.systemd.user.services ? opencode-proxy);
   plainBackendOk =
-    !(pkgs.lib.hasInfix "ssh-agent" plainBackendScript)
-    && !(pkgs.lib.hasInfix "ANTHROPIC_API_KEY" plainBackendScript);
+    plainBackend.RuntimeDirectory == [ "opencode" ]
+    && pkgs.lib.hasInfix "OPENCODE_SSH_CONFIG" plainBackendScript
+    && pkgs.lib.hasInfix "GIT_SSH_COMMAND=" plainBackendScript
+    && pkgs.lib.hasInfix "Host builder.internal" plainBackendScript
+    && pkgs.lib.hasInfix "HostName 10.0.0.20" plainBackendScript
+    && pkgs.lib.hasInfix "Host github.com" plainBackendScript
+    && pkgs.lib.hasInfix "IdentityAgent $SSH_AUTH_SOCK" plainBackendScript
+    && !(pkgs.lib.hasInfix "~/.ssh/config" plainBackendScript)
+    && !(pkgs.lib.hasInfix "Include " plainBackendScript)
+    && !(pkgs.lib.hasInfix "ssh-agent" plainBackendScript)
+    && !(pkgs.lib.hasInfix "ANTHROPIC_API_KEY" plainBackendScript)
+    && !(pkgs.lib.hasInfix "OPENCODE_SERVER_PASSWORD" plainBackendScript);
   localRunner = builtins.readFile server.programs.opencode.package.passthru.opencodeLocalRunner;
   clientOk =
     pkgs.lib.hasInfix "--server" localRunner

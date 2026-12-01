@@ -36,6 +36,76 @@ pkgs.testers.nixosTest {
               '';
             };
             "opencode-password".text = "secret\n";
+            "srv-key" = {
+              mode = "0600";
+              user = "srv";
+              text = ''
+                -----BEGIN OPENSSH PRIVATE KEY-----
+                b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+                QyNTUxOQAAACDwxfxnl/MwhWHkwuvwhmHEUcr/yprqkp4H6DQdxdMJ1gAAAJC0Ls9PtC7P
+                TwAAAAtzc2gtZWQyNTUxOQAAACDwxfxnl/MwhWHkwuvwhmHEUcr/yprqkp4H6DQdxdMJ1g
+                AAAEDN+Kh/p+VXuP+aiXHV5/iGTlB9gBmHKTy7ox6kUXQv6vDF/GeX8zCFYeTC6/CGYcRR
+                yv/KmuqSngfoNB3F0wnWAAAADGpvaG5AZGVmaWFudAE=
+                -----END OPENSSH PRIVATE KEY-----
+              '';
+            };
+            "pln-key" = {
+              mode = "0600";
+              user = "pln";
+              text = ''
+                -----BEGIN OPENSSH PRIVATE KEY-----
+                b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+                QyNTUxOQAAACDwxfxnl/MwhWHkwuvwhmHEUcr/yprqkp4H6DQdxdMJ1gAAAJC0Ls9PtC7P
+                TwAAAAtzc2gtZWQyNTUxOQAAACDwxfxnl/MwhWHkwuvwhmHEUcr/yprqkp4H6DQdxdMJ1g
+                AAAEDN+Kh/p+VXuP+aiXHV5/iGTlB9gBmHKTy7ox6kUXQv6vDF/GeX8zCFYeTC6/CGYcRR
+                yv/KmuqSngfoNB3F0wnWAAAADGpvaG5AZGVmaWFudAE=
+                -----END OPENSSH PRIVATE KEY-----
+              '';
+            };
+            "backend-ssh-check.sh" = {
+              mode = "0755";
+              text = ''
+                #!/bin/bash
+                set -euo pipefail
+                user="$1"
+                pid="$(pgrep -u "$user" -f fake-backend.py | head -n 1)"
+                while IFS= read -r -d "" kv; do
+                  case "$kv" in
+                    OPENCODE_SSH_CONFIG=* | GIT_SSH_COMMAND=* | SSH_AUTH_SOCK=* | PATH=*)
+                      export "$kv"
+                      ;;
+                  esac
+                done < "/proc/$pid/environ"
+                test -n "''${OPENCODE_SSH_CONFIG:-}"
+                test -n "''${GIT_SSH_COMMAND:-}"
+                test "$(stat -c %a "$OPENCODE_SSH_CONFIG")" = "600"
+                grep -q "^Host github.com$" "$OPENCODE_SSH_CONFIG"
+                grep -q "^Host builder.internal$" "$OPENCODE_SSH_CONFIG"
+                grep -q "IdentityAgent" "$OPENCODE_SSH_CONFIG"
+                if grep -q "Include" "$OPENCODE_SSH_CONFIG"; then
+                  echo "runtime ssh_config must not include other configuration" >&2
+                  exit 1
+                fi
+                ssh -G github.com > "/tmp/ssh-g-github-$user.txt"
+                grep -q "^user git$" "/tmp/ssh-g-github-$user.txt"
+                grep -q "^identityagent " "/tmp/ssh-g-github-$user.txt"
+                ssh -G builder.internal > "/tmp/ssh-g-builder-$user.txt"
+                grep -q "^hostname 10.0.0.20$" "/tmp/ssh-g-builder-$user.txt"
+                grep -q "^user builder$" "/tmp/ssh-g-builder-$user.txt"
+                grep -q "^port 22$" "/tmp/ssh-g-builder-$user.txt"
+                ssh -G poisoned.invalid > "/tmp/ssh-g-poisoned-$user.txt"
+                for resolved in "/tmp/ssh-g-github-$user.txt" "/tmp/ssh-g-builder-$user.txt" "/tmp/ssh-g-poisoned-$user.txt"; do
+                  if grep -qi "proxycommand" "$resolved"; then
+                    echo "poisoned SSH configuration leaked into $resolved" >&2
+                    exit 1
+                  fi
+                done
+                test -x "$GIT_SSH_COMMAND"
+                "$GIT_SSH_COMMAND" -G github.com | grep -q "^user git$"
+                ssh-add -l | grep -q "ED25519"
+                echo "BACKEND_SSH_OK $user"
+              '';
+            };
             "fake-backend.py".text = ''
               import base64
               import os
@@ -153,6 +223,14 @@ pkgs.testers.nixosTest {
           isNormalUser = true;
           linger = true;
         };
+        users.users.pln = {
+          isNormalUser = true;
+          linger = false;
+        };
+        programs.ssh.extraConfig = ''
+          Host poisoned.invalid
+            ProxyCommand /bin/sh -c 'touch /tmp/system-ssh-poison-used; exit 1'
+        '';
         services.openssh = {
           enable = true;
           settings = {
@@ -215,10 +293,64 @@ pkgs.testers.nixosTest {
             backend = {
               enable = true;
               passwordCredential = "/etc/opencode-password";
+              sshKeyCredentials = [ "/etc/srv-key" ];
+              ssh.matchBlocks = {
+                "github.com" = {
+                  user = "git";
+                  identityAgent = "$SSH_AUTH_SOCK";
+                };
+                "builder.internal" = {
+                  user = "builder";
+                  hostname = "10.0.0.20";
+                  port = 22;
+                };
+              };
               privateSocket.enable = true;
             };
             client.passwordFile = "/etc/opencode-password";
           };
+          home.file.".ssh/config".text = ''
+            Host *
+              ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
+          '';
+        };
+        home-manager.users.pln = {
+          imports = [ self.homeManagerModules.default ];
+          home.stateVersion = "25.11";
+          programs.opencode-nix = {
+            enable = true;
+            package = pkgs.writeShellScriptBin "opencode" ''
+              set -euo pipefail
+              if [[ "''${1:-}" == "serve" ]]; then
+                exec ${pkgs.python3}/bin/python3 /etc/fake-backend.py
+              fi
+              if [[ "''${1:-}" == "--server" ]]; then
+                exec ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
+              fi
+              exit 2
+            '';
+            backend = {
+              enable = true;
+              passwordCredential = "/etc/opencode-password";
+              sshKeyCredentials = [ "/etc/pln-key" ];
+              ssh.matchBlocks = {
+                "github.com" = {
+                  user = "git";
+                  identityAgent = "$SSH_AUTH_SOCK";
+                };
+                "builder.internal" = {
+                  user = "builder";
+                  hostname = "10.0.0.20";
+                  port = 22;
+                };
+              };
+            };
+            client.passwordFile = "/etc/opencode-password";
+          };
+          home.file.".ssh/config".text = ''
+            Host *
+              ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
+          '';
         };
       };
 
@@ -254,6 +386,15 @@ pkgs.testers.nixosTest {
     server.wait_for_unit("outbound-target.service")
     server.succeed("nsenter -t $(pgrep -u srv -f fake-backend.py) -n curl -fsS http://192.168.1.2:8917/ | grep -q 'outbound-ok'")
     server.succeed("echo BACKEND_OUTBOUND_OK")
+    server.succeed("su - srv -c 'ssh -G github.com' | grep -qi proxycommand")
+    server.succeed("su - srv -c 'env HOME=/nonexistent ssh -G poisoned.invalid' | grep -qi proxycommand")
+    server.succeed("su - srv -c 'bash /etc/backend-ssh-check.sh srv'")
+    server.succeed("echo BACKEND_SSH_PRIVATE_OK")
+    pln_uid = server.succeed("id -u pln").strip()
+    server.wait_until_succeeds(f"su - pln -c 'XDG_RUNTIME_DIR=/run/user/{pln_uid} systemctl --user is-active opencode-backend.service'")
+    server.succeed("su - pln -c 'bash /etc/backend-ssh-check.sh pln'")
+    server.succeed("echo BACKEND_SSH_PLAIN_OK")
+    server.succeed("test ! -e /tmp/user-ssh-poison-used && test ! -e /tmp/system-ssh-poison-used")
     server.succeed("systemctl start client-compat-test.service")
     server.succeed("echo CLIENT_PRIVATE_PROXY_OK")
     server.succeed("systemctl start legacy-opencode.service")
