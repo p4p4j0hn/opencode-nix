@@ -463,6 +463,10 @@ in
   config = mkIf cfg.enable {
     assertions = [
       {
+        assertion = !pkgs.stdenv.hostPlatform.isDarwin;
+        message = "opencode-nix does not support macOS (Darwin): the backend and client require Linux and systemd.";
+      }
+      {
         assertion = !cfg.backend.enable || pkgs.stdenv.hostPlatform.isLinux;
         message = "OpenCode systemd backend requires Linux.";
       }

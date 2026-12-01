@@ -118,6 +118,36 @@ let
     item.message == "OpenCode systemd backend requires Linux."
     && item.assertion == pkgs.stdenv.hostPlatform.isLinux
   ) server.assertions;
+  makeDarwin =
+    enable:
+    (home-manager.lib.homeManagerConfiguration {
+      pkgs = import pkgs.path { system = "aarch64-darwin"; };
+      modules = [
+        module
+        (_: {
+          home = {
+            username = "ci";
+            homeDirectory = "/Users/ci";
+            stateVersion = "26.11";
+          };
+          programs.opencode-nix.enable = enable;
+        })
+      ];
+    }).config;
+  darwinServer = makeDarwin true;
+  darwinDisabledServer = makeDarwin false;
+  macosBlockerAssertion = builtins.any (
+    item:
+    item.message
+    == "opencode-nix does not support macOS (Darwin): the backend and client require Linux and systemd."
+    && item.assertion
+  ) server.assertions;
+  # Forcing the enabled Darwin configuration's assertions trips Home
+  # Manager's assertion enforcement on the macOS blocker above, while the
+  # same configuration with the module disabled evaluates cleanly.
+  macosBlockedOnDarwin = !(builtins.tryEval (builtins.deepSeq darwinServer.assertions true)).success;
+  darwinDisabledOk =
+    (builtins.tryEval (builtins.deepSeq darwinDisabledServer.assertions true)).success;
   service = server.systemd.user.services.opencode-backend.Service;
   tunnel = server.systemd.user.services.opencode-tunnel-lab.Service;
   unixTunnel = server.systemd.user.services.opencode-tunnel-unix.Service;
@@ -233,6 +263,9 @@ let
     && builtins.length server.programs.opencode.extraPackages == 1;
 in
 assert backendLinuxAssertion;
+assert macosBlockerAssertion;
+assert macosBlockedOnDarwin;
+assert darwinDisabledOk;
 assert serviceOk;
 assert tunnelOk;
 assert unixTransportOk;
