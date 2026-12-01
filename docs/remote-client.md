@@ -18,6 +18,10 @@ OpenCode separates its TUI client from a persistent remote backend.
       #   "/run/user/1000/secrets/deploy-key"
       #   "/run/user/1000/secrets/signing-key"
       # ];
+      # ssh.matchBlocks."github.com" = {
+      #   user = "git";
+      #   identityAgent = "$SSH_AUTH_SOCK";
+      # };
       # apiKeyCredentials.ANTHROPIC_API_KEY = "/run/user/1000/secrets/anthropic";
       # environmentFiles = [ "/run/user/1000/secrets/opencode-environment" ];
       # Non-secret values only; these are written to the unit:
@@ -30,11 +34,40 @@ OpenCode separates its TUI client from a persistent remote backend.
 `sshKeyCredentials` entries must point to unencrypted private SSH keys because the
 unattended backend cannot answer a passphrase prompt. The backend starts a
 dedicated `ssh-agent` and exposes it to OpenCode for SSH remotes and git
-SSH-format signing. In private-socket mode, SSH is launched with a
-runtime-owned configuration that includes the user's `~/.ssh/config` but
-avoids the host's system SSH configuration, whose Nix-store ownership may be
-unmapped inside pasta. The key is provided with systemd `LoadCredential` and
+SSH-format signing. The key is provided with systemd `LoadCredential` and
 is not placed in the Nix store.
+
+SSH from the backend uses a self-contained configuration generated at
+service startup at `$XDG_RUNTIME_DIR/opencode/ssh_config`. The backend reads
+neither the user's `~/.ssh/config` nor the system SSH configuration, which
+on NixOS is generated under the Nix store and may be unusable inside the
+pasta namespace. Direct SSH calls and Git (through `GIT_SSH_COMMAND`) both
+use a wrapper that forces this configuration; its path is also exported as
+`OPENCODE_SSH_CONFIG`.
+
+Declare host-specific settings with `backend.ssh.matchBlocks`, modeled
+after `programs.ssh.matchBlocks`:
+
+```nix
+backend.ssh.matchBlocks = {
+  "github.com" = {
+    user = "git";
+    identityAgent = "$SSH_AUTH_SOCK";
+  };
+  "builder.internal" = {
+    user = "builder";
+    hostname = "10.0.0.20";
+    port = 22;
+  };
+};
+```
+
+Supported per-block fields are `hostname`, `user`, `port`, `identityFile`,
+`identityAgent`, `identitiesOnly`, `proxyJump`, `proxyCommand`,
+`forwardAgent`, `compression`, `serverAliveInterval`, and
+`serverAliveCountMax`; any other field is rejected at evaluation time.
+`identityAgent = "$SSH_AUTH_SOCK"` refers to the backend's dedicated
+ssh-agent and pairs with `sshKeyCredentials`.
 
 `apiKeyCredentials` maps environment variable names to runtime files. Each
 file is loaded with `LoadCredential` and exported only to the backend process,
