@@ -211,21 +211,23 @@ pkgs.testers.nixosTest {
             };
           };
         };
-        users.users.ci = {
-          isNormalUser = true;
-          password = "ci";
-          linger = true;
-          openssh.authorizedKeys.keys = [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDF/GeX8zCFYeTC6/CGYcRRyv/KmuqSngfoNB3F0wnW john@defiant"
-          ];
-        };
-        users.users.srv = {
-          isNormalUser = true;
-          linger = true;
-        };
-        users.users.pln = {
-          isNormalUser = true;
-          linger = false;
+        users.users = {
+          ci = {
+            isNormalUser = true;
+            password = "ci";
+            linger = true;
+            openssh.authorizedKeys.keys = [
+              "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPDF/GeX8zCFYeTC6/CGYcRRyv/KmuqSngfoNB3F0wnW john@defiant"
+            ];
+          };
+          srv = {
+            isNormalUser = true;
+            linger = true;
+          };
+          pln = {
+            isNormalUser = true;
+            linger = false;
+          };
         };
         programs.ssh.extraConfig = ''
           Host poisoned.invalid
@@ -238,119 +240,121 @@ pkgs.testers.nixosTest {
             AllowStreamLocalForwarding = "yes";
           };
         };
-        home-manager.users.ci = {
-          imports = [ self.homeManagerModules.default ];
-          home.stateVersion = "25.11";
-          programs = {
-            opencode-nix = {
+        home-manager.users = {
+          ci = {
+            imports = [ self.homeManagerModules.default ];
+            home.stateVersion = "25.11";
+            programs = {
+              opencode-nix = {
+                enable = true;
+                backend.enable = false;
+                package = pkgs.writeShellScriptBin "opencode-fixture-client" ''
+                  set -euo pipefail
+                  if [[ "$1" != "--server" ]]; then exit 2; fi
+                  ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
+                '';
+                client.connections.fixture = {
+                  transport = "ssh-unix";
+                  sshTarget = "ci@localhost";
+                  remoteSocket = "/run/opencode/opencode.sock";
+                  localPort = 15096;
+                  passwordFile = "/etc/opencode-password";
+                };
+              };
+              ssh = {
+                matchBlocks."*" = {
+                  identityFile = "/etc/ci-key";
+                  extraOptions = {
+                    StrictHostKeyChecking = "no";
+                    UserKnownHostsFile = "/dev/null";
+                  };
+                };
+                extraConfig = ''
+                  Host *
+                    IdentityFile /etc/ci-key
+                    StrictHostKeyChecking no
+                    UserKnownHostsFile /dev/null
+                '';
+              };
+            };
+          };
+          srv = {
+            imports = [ self.homeManagerModules.default ];
+            home.stateVersion = "25.11";
+            programs.opencode-nix = {
               enable = true;
-              backend.enable = false;
-              package = pkgs.writeShellScriptBin "opencode-fixture-client" ''
+              package = pkgs.writeShellScriptBin "opencode" ''
                 set -euo pipefail
-                if [[ "$1" != "--server" ]]; then exit 2; fi
-                ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
+                if [[ "''${1:-}" == "serve" ]]; then
+                  exec ${pkgs.python3}/bin/python3 /etc/fake-backend.py
+                fi
+                if [[ "''${1:-}" == "--server" ]]; then
+                  exec ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
+                fi
+                exit 2
               '';
-              client.connections.fixture = {
-                transport = "ssh-unix";
-                sshTarget = "ci@localhost";
-                remoteSocket = "/run/opencode/opencode.sock";
-                localPort = 15096;
-                passwordFile = "/etc/opencode-password";
-              };
-            };
-            ssh = {
-              matchBlocks."*" = {
-                identityFile = "/etc/ci-key";
-                extraOptions = {
-                  StrictHostKeyChecking = "no";
-                  UserKnownHostsFile = "/dev/null";
+              backend = {
+                enable = true;
+                passwordCredential = "/etc/opencode-password";
+                sshKeyCredentials = [ "/etc/srv-key" ];
+                ssh.matchBlocks = {
+                  "github.com" = {
+                    user = "git";
+                    identityAgent = "$SSH_AUTH_SOCK";
+                  };
+                  "builder.internal" = {
+                    user = "builder";
+                    hostname = "10.0.0.20";
+                    port = 22;
+                  };
                 };
+                privateSocket.enable = true;
               };
-              extraConfig = ''
-                Host *
-                  IdentityFile /etc/ci-key
-                  StrictHostKeyChecking no
-                  UserKnownHostsFile /dev/null
+              client.passwordFile = "/etc/opencode-password";
+            };
+            home.file.".ssh/config".text = ''
+              Host *
+                ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
+            '';
+          };
+          pln = {
+            imports = [ self.homeManagerModules.default ];
+            home.stateVersion = "25.11";
+            programs.opencode-nix = {
+              enable = true;
+              package = pkgs.writeShellScriptBin "opencode" ''
+                set -euo pipefail
+                if [[ "''${1:-}" == "serve" ]]; then
+                  exec ${pkgs.python3}/bin/python3 /etc/fake-backend.py
+                fi
+                if [[ "''${1:-}" == "--server" ]]; then
+                  exec ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
+                fi
+                exit 2
               '';
-            };
-          };
-        };
-        home-manager.users.srv = {
-          imports = [ self.homeManagerModules.default ];
-          home.stateVersion = "25.11";
-          programs.opencode-nix = {
-            enable = true;
-            package = pkgs.writeShellScriptBin "opencode" ''
-              set -euo pipefail
-              if [[ "''${1:-}" == "serve" ]]; then
-                exec ${pkgs.python3}/bin/python3 /etc/fake-backend.py
-              fi
-              if [[ "''${1:-}" == "--server" ]]; then
-                exec ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
-              fi
-              exit 2
-            '';
-            backend = {
-              enable = true;
-              passwordCredential = "/etc/opencode-password";
-              sshKeyCredentials = [ "/etc/srv-key" ];
-              ssh.matchBlocks = {
-                "github.com" = {
-                  user = "git";
-                  identityAgent = "$SSH_AUTH_SOCK";
-                };
-                "builder.internal" = {
-                  user = "builder";
-                  hostname = "10.0.0.20";
-                  port = 22;
+              backend = {
+                enable = true;
+                passwordCredential = "/etc/opencode-password";
+                sshKeyCredentials = [ "/etc/pln-key" ];
+                ssh.matchBlocks = {
+                  "github.com" = {
+                    user = "git";
+                    identityAgent = "$SSH_AUTH_SOCK";
+                  };
+                  "builder.internal" = {
+                    user = "builder";
+                    hostname = "10.0.0.20";
+                    port = 22;
+                  };
                 };
               };
-              privateSocket.enable = true;
+              client.passwordFile = "/etc/opencode-password";
             };
-            client.passwordFile = "/etc/opencode-password";
-          };
-          home.file.".ssh/config".text = ''
-            Host *
-              ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
-          '';
-        };
-        home-manager.users.pln = {
-          imports = [ self.homeManagerModules.default ];
-          home.stateVersion = "25.11";
-          programs.opencode-nix = {
-            enable = true;
-            package = pkgs.writeShellScriptBin "opencode" ''
-              set -euo pipefail
-              if [[ "''${1:-}" == "serve" ]]; then
-                exec ${pkgs.python3}/bin/python3 /etc/fake-backend.py
-              fi
-              if [[ "''${1:-}" == "--server" ]]; then
-                exec ${pkgs.curl}/bin/curl -fsS -u opencode:secret "$2"
-              fi
-              exit 2
+            home.file.".ssh/config".text = ''
+              Host *
+                ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
             '';
-            backend = {
-              enable = true;
-              passwordCredential = "/etc/opencode-password";
-              sshKeyCredentials = [ "/etc/pln-key" ];
-              ssh.matchBlocks = {
-                "github.com" = {
-                  user = "git";
-                  identityAgent = "$SSH_AUTH_SOCK";
-                };
-                "builder.internal" = {
-                  user = "builder";
-                  hostname = "10.0.0.20";
-                  port = 22;
-                };
-              };
-            };
-            client.passwordFile = "/etc/opencode-password";
           };
-          home.file.".ssh/config".text = ''
-            Host *
-              ProxyCommand /bin/sh -c 'touch /tmp/user-ssh-poison-used; exit 1'
-          '';
         };
       };
 
