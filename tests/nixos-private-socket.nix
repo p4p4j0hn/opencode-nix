@@ -395,6 +395,7 @@ pkgs.testers.nixosTest {
     server.succeed("su - srv -c 'bash /etc/backend-ssh-check.sh srv'")
     server.succeed("echo BACKEND_SSH_PRIVATE_OK")
     pln_uid = server.succeed("id -u pln").strip()
+    server.succeed(f"systemctl start user@{pln_uid}.service")
     server.wait_until_succeeds(f"su - pln -c 'XDG_RUNTIME_DIR=/run/user/{pln_uid} systemctl --user is-active opencode-backend.service'")
     server.succeed("su - pln -c 'bash /etc/backend-ssh-check.sh pln'")
     server.succeed("echo BACKEND_SSH_PLAIN_OK")
