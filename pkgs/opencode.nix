@@ -18,7 +18,9 @@ let
   };
   hash = release.hashes.${system} or "";
 in
-assert lib.assertMsg (hash != "") "opencode-nix: no hash for platform";
+assert lib.assertMsg (
+  hash != ""
+) "opencode-nix: unsupported platform ${system}: only x86_64-linux and aarch64-linux are supported";
 assert lib.assertMsg (lib.hasPrefix "2." release.version)
   "opencode-nix: run V2 update workflow to update version.json";
 stdenvNoCC.mkDerivation {
