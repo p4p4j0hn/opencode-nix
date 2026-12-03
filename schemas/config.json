@@ -14,8 +14,7 @@
     "model": {
       "anyOf": [
         {
-          "type": "string",
-          "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+          "$ref": "#/$defs/Config.ModelShort"
         },
         {
           "type": "object",
@@ -101,6 +100,8 @@
             "enum": [
               "provider.use",
               "tool.use",
+              "experimental.tool.auto",
+              "experimental.permission.save",
               "integration.connect",
               "integration.use",
               "mcp.use",
@@ -519,9 +520,6 @@
         "console_watches": {
           "type": "boolean"
         },
-        "recommended_api": {
-          "type": "boolean"
-        },
         "model_speeds": {
           "type": "boolean"
         },
@@ -543,6 +541,9 @@
         "opencode_api": {
           "type": "boolean"
         },
+        "mcp_resilience": {
+          "type": "boolean"
+        },
         "mcp_skills": {
           "type": "boolean"
         },
@@ -550,6 +551,9 @@
           "type": "boolean"
         },
         "sqlite_fts": {
+          "type": "boolean"
+        },
+        "google_ai_plan": {
           "type": "boolean"
         },
         "browser_stream_tunnel": {
@@ -566,8 +570,7 @@
                 "model": {
                   "anyOf": [
                     {
-                      "type": "string",
-                      "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+                      "$ref": "#/$defs/Config.ModelShort"
                     },
                     {
                       "type": "object",
@@ -612,8 +615,7 @@
                 "model": {
                   "anyOf": [
                     {
-                      "type": "string",
-                      "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+                      "$ref": "#/$defs/Config.ModelShort"
                     },
                     {
                       "type": "object",
@@ -672,6 +674,8 @@
                 "enum": [
                   "provider.use",
                   "tool.use",
+                  "experimental.tool.auto",
+                  "experimental.permission.save",
                   "integration.connect",
                   "integration.use",
                   "mcp.use",
@@ -1737,6 +1741,10 @@
       ],
       "additionalProperties": false
     },
+    "Config.ModelShort": {
+      "type": "string",
+      "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+    },
     "Permission.Effect": {
       "type": "string",
       "enum": [
@@ -1777,8 +1785,7 @@
         "model": {
           "anyOf": [
             {
-              "type": "string",
-              "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+              "$ref": "#/$defs/Config.ModelShort"
             },
             {
               "type": "object",
@@ -2103,8 +2110,7 @@
         "model": {
           "anyOf": [
             {
-              "type": "string",
-              "pattern": "^[^/#]+\\/[^#]+(?:#[^#]+)?$"
+              "$ref": "#/$defs/Config.ModelShort"
             },
             {
               "type": "object",
