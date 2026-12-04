@@ -541,9 +541,6 @@
         "opencode_api": {
           "type": "boolean"
         },
-        "mcp_resilience": {
-          "type": "boolean"
-        },
         "mcp_skills": {
           "type": "boolean"
         },
@@ -2333,6 +2330,9 @@
         "cacheFormat": {
           "$ref": "#/$defs/Model.CacheFormat"
         },
+        "requireSignature": {
+          "type": "boolean"
+        },
         "mediaInput": {
           "$ref": "#/$defs/Model.MediaInput"
         }
@@ -2571,6 +2571,9 @@
         },
         "cacheFormat": {
           "$ref": "#/$defs/Model.CacheFormat"
+        },
+        "requireSignature": {
+          "type": "boolean"
         },
         "supportsThinkingBlockBinding": {
           "type": "boolean"
