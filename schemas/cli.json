@@ -321,6 +321,10 @@
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "Find in session"
             },
+            "session.media.view": {
+              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
+              "description": "View session media"
+            },
             "session.fork": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "Fork session from message"
@@ -544,14 +548,6 @@
             "variant.list": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "List model variants"
-            },
-            "speed.cycle": {
-              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
-              "description": "Cycle model speeds"
-            },
-            "speed.list": {
-              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
-              "description": "List model speeds"
             },
             "session.page.up": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
@@ -1032,6 +1028,18 @@
             "which-key.end": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "Jump to last which-key binding"
+            },
+            "media.pip.toggle": {
+              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
+              "description": "Play or pause the picture-in-picture video"
+            },
+            "media.pip.expand": {
+              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
+              "description": "Open the picture-in-picture video in the media viewer"
+            },
+            "media.pip.close": {
+              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
+              "description": "Close the picture-in-picture video"
             }
           },
           "additionalProperties": false,
@@ -1215,6 +1223,10 @@
             "image_preview": {
               "anyOf": [{ "type": "boolean" }, { "type": "null" }],
               "description": "Show image attachment previews above the prompt input"
+            },
+            "hints": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "description": "Show the agent and command palette shortcut hints under the prompt input"
             }
           },
           "additionalProperties": false
