@@ -102,6 +102,7 @@
               "tool.use",
               "experimental.tool.auto",
               "experimental.permission.save",
+              "experimental.server.pair",
               "integration.connect",
               "integration.use",
               "mcp.use",
@@ -520,10 +521,10 @@
         "console_watches": {
           "type": "boolean"
         },
-        "model_speeds": {
+        "full_codemode": {
           "type": "boolean"
         },
-        "full_codemode": {
+        "codemode_repl": {
           "type": "boolean"
         },
         "codemode_agents": {
@@ -554,6 +555,9 @@
           "type": "boolean"
         },
         "browser_stream_tunnel": {
+          "type": "boolean"
+        },
+        "rich_media": {
           "type": "boolean"
         },
         "video_generate": {
@@ -661,6 +665,22 @@
             }
           ]
         },
+        "machine_relays": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "boolean",
+              "enum": [
+                false
+              ]
+            }
+          ]
+        },
         "policies": {
           "type": "array",
           "items": {
@@ -673,6 +693,7 @@
                   "tool.use",
                   "experimental.tool.auto",
                   "experimental.permission.save",
+                  "experimental.server.pair",
                   "integration.connect",
                   "integration.use",
                   "mcp.use",
