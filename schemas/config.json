@@ -560,6 +560,9 @@
         "rich_media": {
           "type": "boolean"
         },
+        "mcp_apps": {
+          "type": "boolean"
+        },
         "video_generate": {
           "anyOf": [
             {
