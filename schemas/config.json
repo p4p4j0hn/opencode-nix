@@ -497,6 +497,20 @@
         "$ref": "#/$defs/Config.ProviderEncoded"
       }
     },
+    "identities": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Config.Identity.OidcEncoded"
+          },
+          {
+            "$ref": "#/$defs/Config.Identity.CommandEncoded"
+          }
+        ]
+      },
+      "description": "Named ways to get a token from a company identity provider, which providers and remote MCP servers name in `identity`. Requires the identities flag."
+    },
     "experimental": {
       "type": "object",
       "properties": {
@@ -519,6 +533,12 @@
           "type": "boolean"
         },
         "console_watches": {
+          "type": "boolean"
+        },
+        "model_promotions": {
+          "type": "boolean"
+        },
+        "model_speeds": {
           "type": "boolean"
         },
         "full_codemode": {
@@ -551,16 +571,22 @@
         "sqlite_fts": {
           "type": "boolean"
         },
-        "google_ai_plan": {
+        "litellm": {
           "type": "boolean"
         },
         "browser_stream_tunnel": {
+          "type": "boolean"
+        },
+        "identities": {
           "type": "boolean"
         },
         "rich_media": {
           "type": "boolean"
         },
         "mcp_apps": {
+          "type": "boolean"
+        },
+        "env_secrets": {
           "type": "boolean"
         },
         "video_generate": {
@@ -2072,6 +2098,9 @@
             }
           ]
         },
+        "identity": {
+          "type": "string"
+        },
         "disabled": {
           "type": "boolean"
         },
@@ -2958,6 +2987,9 @@
         "body": {
           "type": "object"
         },
+        "identity": {
+          "type": "string"
+        },
         "models": {
           "type": "object",
           "additionalProperties": {
@@ -2965,6 +2997,89 @@
           }
         }
       },
+      "additionalProperties": false
+    },
+    "Config.Identity.Token": {
+      "type": "string",
+      "enum": [
+        "access",
+        "id"
+      ],
+      "description": "Which token to send: \"access\" (default), the access token, or \"id\", the OpenID Connect ID token, for gateways that validate ID tokens."
+    },
+    "Config.Identity.OidcEncoded": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "oidc"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the sign-in, such as Acme SSO. Providers offer it as \"Sign in with <name>\" in /connect."
+        },
+        "issuer": {
+          "type": "string",
+          "description": "OpenID Connect issuer URL. Its endpoints are discovered from /.well-known/openid-configuration."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Client ID registered with the identity provider."
+        },
+        "client_secret": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "token": {
+          "$ref": "#/$defs/Config.Identity.Token"
+        },
+        "callback_port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "redirect_uri": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "issuer",
+        "client_id"
+      ],
+      "additionalProperties": false
+    },
+    "Config.Identity.CommandEncoded": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "command"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Name shown in messages, such as Acme SSO."
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Program and arguments that print a token: either the bare token, or JSON with \"token\" and an optional \"expires_at\" (ISO 8601 or Unix seconds). Runs on the machine running the opencode server."
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "command"
+      ],
       "additionalProperties": false
     }
   },
