@@ -1,11 +1,11 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.1",
   "hashes": {
-    "x86_64-linux": "sha256-FhnSJyoUMbL+NASmMNkWs1iXmvJN6Qix7fAQSPhJ4wg=",
-    "aarch64-linux": "sha256-ydQUJVOesl1VJw75erjqJCdfUz000usIznEB+0EgexQ="
+    "x86_64-linux": "sha256-11fnCC/Nb1SQ+a9U7CU8+3M7Hhdun8Vlq7W67BV1u64=",
+    "aarch64-linux": "sha256-+rZBgy1xofvfA9UjvVQ9ZAk7XA9yDbrbqEptEJFcUbM="
   },
   "schemaHashes": {
     "cli": "sha256-VhwGwRwoXz16St4d1ykJmH+02kWEMAsXOtd4GP+hn1U=",
-    "config": "sha256-r0zM8S3Q1FpLk+s9ip7QehDZ1vwsUV3hW0wkU1xI33M="
+    "config": "sha256-E3KwKT2vOE2RAl5IMLceWgm9p1uRL3jac464tx3BcIU="
   }
 }

@@ -509,7 +509,7 @@
           }
         ]
       },
-      "description": "Named ways to get a token from a company identity provider, which providers and remote MCP servers name in `identity`. Requires the identities flag."
+      "description": "Named ways to get a token from a company identity provider, which providers and remote MCP servers name in `identity`."
     },
     "experimental": {
       "type": "object",
@@ -520,6 +520,9 @@
         "codemode_vm": {
           "type": "boolean"
         },
+        "session_tools": {
+          "type": "boolean"
+        },
         "all_flags": {
           "type": "boolean"
         },
@@ -527,6 +530,9 @@
           "type": "boolean"
         },
         "media_blob": {
+          "type": "boolean"
+        },
+        "session_asset": {
           "type": "boolean"
         },
         "artifacts": {
@@ -544,7 +550,16 @@
         "full_codemode": {
           "type": "boolean"
         },
+        "codemode_wait": {
+          "type": "boolean"
+        },
+        "subagent_join": {
+          "type": "boolean"
+        },
         "codemode_repl": {
+          "type": "boolean"
+        },
+        "codemode_shell_timeout": {
           "type": "boolean"
         },
         "codemode_agents": {
@@ -562,7 +577,7 @@
         "opencode_api": {
           "type": "boolean"
         },
-        "mcp_skills": {
+        "idle_compaction": {
           "type": "boolean"
         },
         "compaction_jobs": {
@@ -571,19 +586,28 @@
         "sqlite_fts": {
           "type": "boolean"
         },
-        "litellm": {
+        "portkey": {
+          "type": "boolean"
+        },
+        "bifrost": {
+          "type": "boolean"
+        },
+        "identity_status": {
           "type": "boolean"
         },
         "browser_stream_tunnel": {
-          "type": "boolean"
-        },
-        "identities": {
           "type": "boolean"
         },
         "rich_media": {
           "type": "boolean"
         },
         "mcp_apps": {
+          "type": "boolean"
+        },
+        "no_project": {
+          "type": "boolean"
+        },
+        "sidebar_multi_select": {
           "type": "boolean"
         },
         "env_secrets": {
@@ -625,6 +649,11 @@
                       "additionalProperties": false
                     }
                   ]
+                },
+                "duration": {
+                  "type": "integer",
+                  "maximum": 9007199254740991,
+                  "exclusiveMinimum": 0
                 }
               },
               "additionalProperties": false
@@ -2579,6 +2608,15 @@
         }
       ]
     },
+    "Config.Provider.DiscoveryFormat": {
+      "type": "string",
+      "enum": [
+        "openai",
+        "openrouter",
+        "litellm"
+      ],
+      "description": "How to read the gateway's model list: `openai` reads model IDs, `openrouter` also limits, modalities, tool and reasoning support and prices, `litellm` reads LiteLLM's `/v1/model/info`."
+    },
     "Model.Type": {
       "anyOf": [
         {
@@ -2590,7 +2628,8 @@
             "video",
             "realtime",
             "embedding",
-            "transcription"
+            "transcription",
+            "speech"
           ]
         },
         {
@@ -2641,6 +2680,39 @@
           "$ref": "#/$defs/Model.MediaInput"
         }
       },
+      "additionalProperties": false
+    },
+    "Model.RealtimeAuth": {
+      "type": "string",
+      "enum": [
+        "ephemeral",
+        "none",
+        "direct"
+      ]
+    },
+    "Model.Realtime": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string"
+        },
+        "transports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "webrtc",
+              "websocket"
+            ]
+          }
+        },
+        "auth": {
+          "$ref": "#/$defs/Model.RealtimeAuth"
+        }
+      },
+      "required": [
+        "protocol"
+      ],
       "additionalProperties": false
     },
     "Config.Model.Settings": {
@@ -2872,6 +2944,9 @@
         "package": {
           "type": "string"
         },
+        "realtime": {
+          "$ref": "#/$defs/Model.Realtime"
+        },
         "settings": {
           "$ref": "#/$defs/Config.Model.Settings"
         },
@@ -2989,6 +3064,23 @@
         },
         "identity": {
           "type": "string"
+        },
+        "discovery": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "$ref": "#/$defs/Config.Provider.DiscoveryFormat"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^\\/(?![/\\\\])[^\\\\\\s]*$",
+              "description": "The model list's URL path on the host of `settings.baseURL`, such as `/v1/models`. It isn't appended to the base URL's path. Defaults to the base URL's path plus `/models`, or for `litellm` that path without a trailing `/v1` plus `/v1/model/info`."
+            }
+          },
+          "required": [
+            "format"
+          ],
+          "additionalProperties": false
         },
         "models": {
           "type": "object",
