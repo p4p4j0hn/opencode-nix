@@ -1,8 +1,8 @@
 {
-  "version": "2.6.3",
+  "version": "2.6.4",
   "hashes": {
-    "x86_64-linux": "sha256-YN3t4hTaTiDkghpWh/zARW6USicj604Vq5hftpJl2pY=",
-    "aarch64-linux": "sha256-A6fDHvc5fIXnFAhEFdHfZlu2uHzpfMdyMhhPXWnm4zs="
+    "x86_64-linux": "sha256-9nuxXHVYy3pcTlIvJ+lS2zlBBwNvRLYSOtQczGBqy3s=",
+    "aarch64-linux": "sha256-1cuEJyUjpVp3S4vfnnmqKhZbNUPJ1toofP1K4zIYi5A="
   },
   "schemaHashes": {
     "cli": "sha256-VhwGwRwoXz16St4d1ykJmH+02kWEMAsXOtd4GP+hn1U=",
