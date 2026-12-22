@@ -550,9 +550,6 @@
         "full_codemode": {
           "type": "boolean"
         },
-        "codemode_wait": {
-          "type": "boolean"
-        },
         "subagent_join": {
           "type": "boolean"
         },
@@ -577,22 +574,19 @@
         "opencode_api": {
           "type": "boolean"
         },
-        "idle_compaction": {
-          "type": "boolean"
-        },
         "compaction_jobs": {
           "type": "boolean"
         },
         "sqlite_fts": {
           "type": "boolean"
         },
+        "litellm_gateways": {
+          "type": "boolean"
+        },
         "portkey": {
           "type": "boolean"
         },
         "bifrost": {
-          "type": "boolean"
-        },
-        "identity_status": {
           "type": "boolean"
         },
         "browser_stream_tunnel": {
@@ -608,9 +602,6 @@
           "type": "boolean"
         },
         "sidebar_multi_select": {
-          "type": "boolean"
-        },
-        "env_secrets": {
           "type": "boolean"
         },
         "video_generate": {
