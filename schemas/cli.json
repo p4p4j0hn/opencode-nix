@@ -1197,8 +1197,8 @@
               "description": "Update the terminal window title"
             },
             "copy": {
-              "anyOf": [{ "type": "string", "enum": ["manual", "select"] }, { "type": "null" }],
-              "description": "Copy text manually or immediately after selecting it"
+              "anyOf": [{ "type": "string", "enum": ["manual", "select", "primary", "both"] }, { "type": "null" }],
+              "description": "Copy text manually, or on selection to the clipboard ('select'), the primary selection for middle-click paste ('primary'), or both"
             }
           },
           "additionalProperties": false
