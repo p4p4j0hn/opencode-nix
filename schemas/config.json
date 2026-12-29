@@ -547,16 +547,13 @@
         "model_speeds": {
           "type": "boolean"
         },
+        "tool_updates": {
+          "type": "boolean"
+        },
         "full_codemode": {
           "type": "boolean"
         },
-        "subagent_join": {
-          "type": "boolean"
-        },
         "codemode_repl": {
-          "type": "boolean"
-        },
-        "codemode_shell_timeout": {
           "type": "boolean"
         },
         "codemode_agents": {
@@ -571,16 +568,7 @@
         "project_overlay": {
           "type": "boolean"
         },
-        "opencode_api": {
-          "type": "boolean"
-        },
-        "compaction_jobs": {
-          "type": "boolean"
-        },
         "sqlite_fts": {
-          "type": "boolean"
-        },
-        "litellm_gateways": {
           "type": "boolean"
         },
         "portkey": {
@@ -598,10 +586,10 @@
         "mcp_apps": {
           "type": "boolean"
         },
-        "no_project": {
+        "sidebar_multi_select": {
           "type": "boolean"
         },
-        "sidebar_multi_select": {
+        "side_threads": {
           "type": "boolean"
         },
         "video_generate": {
@@ -2628,6 +2616,14 @@
         }
       ]
     },
+    "Model.ToolUpdate": {
+      "type": "string",
+      "enum": [
+        "add",
+        "remove",
+        "replace"
+      ]
+    },
     "Model.Compatibility": {
       "type": "object",
       "properties": {
@@ -2666,6 +2662,12 @@
         },
         "supportsSystemUpdates": {
           "type": "boolean"
+        },
+        "supportsToolUpdates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Model.ToolUpdate"
+          }
         },
         "mediaInput": {
           "$ref": "#/$defs/Model.MediaInput"
