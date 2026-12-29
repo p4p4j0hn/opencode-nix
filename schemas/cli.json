@@ -401,6 +401,10 @@
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "Go to parent session"
             },
+            "session.side.back": {
+              "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
+              "description": "Go back to the main session from a /btw side thread"
+            },
             "session.pin.toggle": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
               "description": "Pin or unpin session in the session list"
@@ -495,7 +499,7 @@
             },
             "model.dialog.usage": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
-              "description": "Open usage limits from model dialog"
+              "description": "Deprecated: usage moved to /usage"
             },
             "model.list": {
               "anyOf": [{ "$ref": "#/$defs/TuiKeybind.BindingValue" }, { "type": "null" }],
